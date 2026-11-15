@@ -1,0 +1,104 @@
+@model Payslip
+@{
+    ViewData["Title"] = "Payslip " + Model.PayslipNumber;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="db-status no-print"><strong>@TempData["Success"]</strong></div>
+}
+
+<div class="no-print" style="margin-bottom:16px;">
+    <button type="button" onclick="window.print();">Print / Save as PDF</button>
+    <a class="btn btn-secondary" asp-action="Index">Payslip History</a>
+    <a class="btn btn-secondary" asp-controller="Payroll" asp-action="Details" asp-route-id="@Model.PayrollId">View Payroll</a>
+</div>
+
+<div class="payslip">
+    <div class="payslip-header">
+        <div>
+            <h2>Payslip</h2>
+            <div class="payslip-sub">Payroll Management System</div>
+        </div>
+        <div style="text-align:right;">
+            <strong>@Model.PayslipNumber</strong>
+            <div class="payslip-sub">Generated @Model.GeneratedAt.ToString("MMMM d, yyyy")</div>
+        </div>
+    </div>
+
+    <div class="payslip-meta">
+        <div><span>Employee</span>@Model.EmployeeName</div>
+        <div><span>Employee No.</span>@Model.EmployeeNumber</div>
+        <div><span>Position</span>@(Model.Position ?? "-")</div>
+        <div><span>Department</span>@(Model.Department ?? "-")</div>
+        <div><span>Pay Period</span>@Model.PayPeriodStart.ToString("MMMM d, yyyy") - @Model.PayPeriodEnd.ToString("MMMM d, yyyy")</div>
+        <div>
+            <span>Attendance</span>
+            @Model.DaysWorked day(s) worked, @Model.Absences absence(s),
+            @Model.OvertimeHours.ToString("N2") OT hr(s), @Model.LateUndertimeHours.ToString("N2") late/undertime hr(s)
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th>Earnings</th><th class="amount">Amount</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var line in Model.Earnings)
+            {
+                <tr>
+                    <td>
+                        @line.Description
+                        @if (!string.IsNullOrEmpty(line.Detail))
+                        {
+                            <span class="line-detail">@line.Detail</span>
+                        }
+                    </td>
+                    <td class="amount">@(line.Amount < 0 ? "-" : "")₱@Math.Abs(line.Amount).ToString("N2")</td>
+                </tr>
+            }
+            <tr class="payslip-total">
+                <td>Gross Pay</td>
+                <td class="amount">₱@Model.GrossPay.ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table>
+        <thead>
+            <tr><th>Deductions</th><th class="amount">Amount</th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Deductions.Count == 0)
+            {
+                <tr><td>No deductions</td><td class="amount">₱0.00</td></tr>
+            }
+            @foreach (var line in Model.Deductions)
+            {
+                <tr>
+                    <td>
+                        @line.Description
+                        @if (!string.IsNullOrEmpty(line.Detail))
+                        {
+                            <span class="line-detail">@line.Detail</span>
+                        }
+                    </td>
+                    <td class="amount">@(line.Amount < 0 ? "-" : "")₱@Math.Abs(line.Amount).ToString("N2")</td>
+                </tr>
+            }
+            <tr class="payslip-total">
+                <td>Total Deductions</td>
+                <td class="amount">₱@Model.TotalDeductions.ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="payslip-net">
+        <span>NET PAY</span>
+        <span>₱@Model.NetPay.ToString("N2")</span>
+    </div>
+
+    <div class="payslip-note">
+        This payslip was generated from an approved payroll record and is computer-generated.
+    </div>
+</div>

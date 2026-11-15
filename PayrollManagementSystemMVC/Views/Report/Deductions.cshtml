@@ -1,0 +1,74 @@
+@model DeductionReport
+@{
+    ViewData["Title"] = "Deduction Report";
+    var employees = (List<Employee>)ViewBag.Employees;
+    int? selectedId = ViewBag.EmployeeId;
+}
+
+<div class="search-bar no-print" style="flex-wrap:wrap; align-items:flex-end;">
+    <form method="get" asp-action="Deductions" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+        <div>
+            <label for="employeeId">Employee</label>
+            <select name="employeeId" id="employeeId">
+                <option value="">All employees</option>
+                @foreach (var e in employees)
+                {
+                    <option value="@e.EmployeeId" selected="@(selectedId == e.EmployeeId)">@e.EmployeeNumber - @e.FirstName @e.LastName</option>
+                }
+            </select>
+        </div>
+        <button type="submit">Generate</button>
+        <a class="btn btn-secondary" asp-action="Deductions">Clear</a>
+    </form>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+</div>
+
+<h2>Deduction Report</h2>
+<p>Active deductions, computed from each employee's current basic salary.</p>
+
+@if (Model.Rows.Count == 0)
+{
+    <p>No active deductions found.</p>
+}
+else
+{
+    <h3>By Deduction Type</h3>
+    <table>
+        <thead>
+            <tr><th>Deduction</th><th>Type</th><th>Employees</th><th>Total Amount</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model.ByType)
+            {
+                <tr>
+                    <td>@t.DeductionName</td>
+                    <td>@t.DeductionType</td>
+                    <td>@t.EmployeesAssigned</td>
+                    <td>@t.TotalAmount.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr><th colspan="3">Grand Total</th><th>@Model.GrandTotal.ToString("N2")</th></tr>
+        </tfoot>
+    </table>
+
+    <h3>By Employee</h3>
+    <table>
+        <thead>
+            <tr><th>Employee</th><th>Deduction</th><th>Type</th><th>Rate</th><th>Amount</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td>@r.EmployeeName (@r.EmployeeNumber)</td>
+                    <td>@r.DeductionName</td>
+                    <td>@r.DeductionType</td>
+                    <td>@(r.IsCustom ? "Custom" : (r.DeductionType == "Percentage" ? r.Rate.ToString("N2") + "%" : r.Rate.ToString("N2")))</td>
+                    <td>@r.ComputedAmount.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

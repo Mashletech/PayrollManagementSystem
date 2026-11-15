@@ -1,0 +1,23 @@
+@model Course
+@{
+    ViewData["Title"] = "Delete Course";
+}
+
+<h2>Delete Course</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="error-banner">@ViewBag.Error</div>
+}
+
+<p>Are you sure you want to delete the course <strong>@Model.CourseName</strong>?</p>
+@if (Model.EmployeeCount > 0)
+{
+    <p>@Model.EmployeeCount employee(s) currently use this course, so it can't be deleted until they are moved to another course.</p>
+}
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="CourseId" />
+    <button type="submit" class="btn-danger">Confirm Delete</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>

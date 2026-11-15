@@ -1,0 +1,104 @@
+@model List<Payroll>
+@{
+    ViewData["Title"] = "Employee Payroll Report";
+    var employees = (List<Employee>)ViewBag.Employees;
+    int? selectedId = ViewBag.EmployeeId;
+    string? currentStatus = ViewBag.Status;
+    var selectedEmployee = ViewBag.SelectedEmployee as Employee;
+}
+
+<div class="search-bar no-print" style="flex-wrap:wrap; align-items:flex-end;">
+    <form method="get" asp-action="EmployeePayroll" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+        <div>
+            <label for="employeeId">Employee</label>
+            <select name="employeeId" id="employeeId">
+                <option value="">-- Select employee --</option>
+                @foreach (var e in employees)
+                {
+                    <option value="@e.EmployeeId" selected="@(selectedId == e.EmployeeId)">@e.EmployeeNumber - @e.FirstName @e.LastName</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="" selected="@(string.IsNullOrEmpty(currentStatus))">All</option>
+                <option value="Pending" selected="@(currentStatus == "Pending")">Pending</option>
+                <option value="Approved" selected="@(currentStatus == "Approved")">Approved</option>
+                <option value="Rejected" selected="@(currentStatus == "Rejected")">Rejected</option>
+            </select>
+        </div>
+        <div>
+            <label for="periodFrom">Period from</label>
+            <input type="date" name="periodFrom" id="periodFrom" value="@ViewBag.From" />
+        </div>
+        <div>
+            <label for="periodTo">Period to</label>
+            <input type="date" name="periodTo" id="periodTo" value="@ViewBag.To" />
+        </div>
+        <button type="submit">Generate</button>
+        <a class="btn btn-secondary" asp-action="EmployeePayroll">Clear</a>
+    </form>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+</div>
+
+@if (selectedId == null)
+{
+    <p>Select an employee to generate the report.</p>
+}
+else
+{
+    <h2>Employee Payroll Report</h2>
+    @if (selectedEmployee != null)
+    {
+        <p><strong>@selectedEmployee.FirstName @selectedEmployee.LastName</strong> (@selectedEmployee.EmployeeNumber) &middot; Period: @ViewBag.PeriodText</p>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p>No payroll records found for this employee.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Pay Period</th>
+                    <th>Days Worked</th>
+                    <th>Absences</th>
+                    <th>OT Hours</th>
+                    <th>Late/UT Hours</th>
+                    <th>Gross Pay</th>
+                    <th>Deductions</th>
+                    <th>Net Pay</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.PayPeriodStart.ToString("MMM d, yyyy") - @p.PayPeriodEnd.ToString("MMM d, yyyy")</td>
+                        <td>@p.DaysWorked</td>
+                        <td>@p.Absences</td>
+                        <td>@p.OvertimeHours.ToString("N2")</td>
+                        <td>@p.LateUndertimeHours.ToString("N2")</td>
+                        <td>@p.GrossPay.ToString("N2")</td>
+                        <td>@p.TotalDeductions.ToString("N2")</td>
+                        <td>@p.NetPay.ToString("N2")</td>
+                        <td>@p.Status</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="5">Total (@Model.Count records)</th>
+                    <th>@Model.Sum(p => p.GrossPay).ToString("N2")</th>
+                    <th>@Model.Sum(p => p.TotalDeductions).ToString("N2")</th>
+                    <th>@Model.Sum(p => p.NetPay).ToString("N2")</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    }
+}

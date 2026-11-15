@@ -1,0 +1,23 @@
+@model Course
+@{
+    ViewData["Title"] = "Edit Course";
+}
+
+<h2>Edit Course</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="error-banner">@ViewBag.Error</div>
+}
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="CourseId" />
+
+    <div class="form-group">
+        <label asp-for="CourseName">Course Name</label>
+        <input asp-for="CourseName" maxlength="100" />
+    </div>
+
+    <button type="submit">Update Course</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>

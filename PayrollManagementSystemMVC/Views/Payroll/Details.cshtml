@@ -1,0 +1,72 @@
+@model Payroll
+@{
+    ViewData["Title"] = "Payroll Details";
+}
+
+<h2>Payroll Details</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="error-banner">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="db-status"><strong>@TempData["Success"]</strong></div>
+}
+
+<table>
+    <tbody>
+        <tr><th>Employee</th><td>@Model.EmployeeName</td></tr>
+        <tr><th>Pay Period</th><td>@Model.PayPeriodStart.ToString("MMMM d, yyyy") - @Model.PayPeriodEnd.ToString("MMMM d, yyyy")</td></tr>
+        <tr><th>Days Worked</th><td>@Model.DaysWorked</td></tr>
+        <tr><th>Absences</th><td>@Model.Absences</td></tr>
+        <tr><th>Overtime Hours</th><td>@Model.OvertimeHours.ToString("N2")</td></tr>
+        <tr><th>Late/Undertime Hours</th><td>@Model.LateUndertimeHours.ToString("N2")</td></tr>
+        <tr><th>Gross Pay</th><td>₱@Model.GrossPay.ToString("N2")</td></tr>
+        <tr><th>Total Deductions</th><td>₱@Model.TotalDeductions.ToString("N2")</td></tr>
+        <tr><th>Net Pay</th><td><strong>₱@Model.NetPay.ToString("N2")</strong></td></tr>
+        <tr><th>Status</th><td>@Model.Status</td></tr>
+        <tr><th>Processed On</th><td>@Model.CreatedAt.ToString("MMMM d, yyyy h:mm tt")</td></tr>
+    </tbody>
+</table>
+
+@if (Model.Status == "Pending")
+{
+    if (User.IsInRole("Admin"))
+    {
+    <form asp-action="Approve" asp-route-id="@Model.PayrollId" method="post" style="display:inline;"
+          onsubmit="return confirm('Approve this payroll? It will be locked and can no longer be changed.');">
+        <button type="submit">Approve</button>
+    </form>
+    <form asp-action="Reject" asp-route-id="@Model.PayrollId" method="post" style="display:inline;"
+          onsubmit="return confirm('Reject this payroll? It will be locked and can no longer be changed.');">
+        <button type="submit" class="btn-danger">Reject</button>
+    </form>
+    }
+    else
+    {
+        <p><em>Only an administrator can approve or reject payroll.</em></p>
+    }
+    <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@Model.PayrollId">Edit</a>
+}
+else
+{
+    <p><strong>This payroll is @Model.Status.ToLower() and locked.</strong> It can no longer be edited, approved or rejected.</p>
+
+    if (Model.Status == "Approved")
+    {
+        if (ViewBag.PayslipId != null)
+        {
+            <a class="btn" asp-controller="Payslip" asp-action="Details" asp-route-id="@ViewBag.PayslipId">View Payslip</a>
+        }
+        else
+        {
+            <form asp-controller="Payslip" asp-action="Generate" method="post" style="display:inline;">
+                <input type="hidden" name="payrollId" value="@Model.PayrollId" />
+                <button type="submit">Generate Payslip</button>
+            </form>
+        }
+    }
+}
+
+<a class="btn btn-secondary" asp-action="Index">Back to Payroll List</a>

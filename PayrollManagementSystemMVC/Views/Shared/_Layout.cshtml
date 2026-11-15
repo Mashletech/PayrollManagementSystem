@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Payroll Management System</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">💼</span>
+                <span class="brand-text">Payroll System</span>
+            </div>
+            <div class="sidebar-user">
+                @{
+                    string fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
+                    string initial = fullName.Length > 0 ? fullName.Substring(0, 1).ToUpper() : "U";
+                }
+                <div class="user-avatar">@initial</div>
+                <div>
+                    <div class="user-welcome">Welcome, @(User.IsInRole("Admin") ? "Admin" : "Staff")</div>
+                    <div class="user-name">@fullName</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a asp-controller="Home" asp-action="Index"><span class="nav-icon">🏠</span> Dashboard</a>
+                <a asp-controller="Employee" asp-action="Index"><span class="nav-icon">👥</span> Employees</a>
+                <a asp-controller="Course" asp-action="Index"><span class="nav-icon">🎓</span> Courses</a>
+                <a asp-controller="Salary" asp-action="Index"><span class="nav-icon">💵</span> Salary</a>
+                <a asp-controller="Attendance" asp-action="Index"><span class="nav-icon">🕒</span> Attendance</a>
+                <a asp-controller="Deduction" asp-action="Index"><span class="nav-icon">➖</span> Deductions</a>
+                <a asp-controller="Payroll" asp-action="Index"><span class="nav-icon">🧾</span> Payroll</a>
+                <a asp-controller="Payslip" asp-action="Index"><span class="nav-icon">📄</span> Payslips</a>
+                <a asp-controller="Report" asp-action="Index"><span class="nav-icon">📊</span> Reports</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="User" asp-action="Index"><span class="nav-icon">🔐</span> Users</a>
+                }
+                <a asp-controller="Account" asp-action="ChangePassword"><span class="nav-icon">🔑</span> Change Password</a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                    <button type="submit" class="logout-btn"><span class="nav-icon">🚪</span> Logout</button>
+                </form>
+            </nav>
+        </aside>
+        <div class="main-area">
+            <header class="topbar">
+                <h1>@ViewData["Title"]</h1>
+            </header>
+            <main class="content">
+                @RenderBody()
+            </main>
+            <footer class="footer">
+                &copy; 2026 - Payroll Management System
+            </footer>
+        </div>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

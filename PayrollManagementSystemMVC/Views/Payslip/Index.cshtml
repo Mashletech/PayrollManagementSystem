@@ -1,0 +1,55 @@
+@model List<Payslip>
+@{
+    ViewData["Title"] = "Payslips";
+}
+
+<div class="search-bar" style="flex-wrap:wrap; align-items:flex-end;">
+    <form method="get" asp-action="Index" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+        <div>
+            <label for="search">Employee or payslip no.</label>
+            <input type="text" name="search" id="search" value="@ViewBag.Search" placeholder="Name, employee no. or PS-00001..." />
+        </div>
+        <div>
+            <label for="periodFrom">Period from</label>
+            <input type="date" name="periodFrom" id="periodFrom" value="@ViewBag.From" />
+        </div>
+        <div>
+            <label for="periodTo">Period to</label>
+            <input type="date" name="periodTo" id="periodTo" value="@ViewBag.To" />
+        </div>
+        <button type="submit">Filter</button>
+        <a class="btn btn-secondary" asp-action="Index">Clear</a>
+    </form>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Payslip No.</th>
+            <th>Employee</th>
+            <th>Pay Period</th>
+            <th>Net Pay</th>
+            <th>Generated</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="6">No payslips found. Approve a payroll, then click "Generate Payslip" on its details page.</td></tr>
+        }
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.PayslipNumber</td>
+                <td>@p.EmployeeName (@p.EmployeeNumber)</td>
+                <td>@p.PayPeriodStart.ToString("MMM d") - @p.PayPeriodEnd.ToString("MMM d, yyyy")</td>
+                <td>₱@p.NetPay.ToString("N2")</td>
+                <td>@p.GeneratedAt.ToString("MMM d, yyyy h:mm tt")</td>
+                <td class="action-links">
+                    <a asp-action="Details" asp-route-id="@p.PayslipId">View / Print</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

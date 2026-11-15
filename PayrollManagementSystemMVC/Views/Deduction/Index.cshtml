@@ -1,0 +1,43 @@
+@model List<Deduction>
+@{
+    ViewData["Title"] = "Deduction Types";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="success-banner">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="error-banner">@TempData["Error"]</div>
+}
+
+<a class="btn" asp-action="Create">+ Add Deduction Type</a>
+<a class="btn btn-secondary" asp-action="Assignments">View Assignments</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td>@d.DeductionName</td>
+                <td>@d.DeductionType</td>
+                <td>@(d.DeductionType == "Percentage" ? d.Amount + "%" : "₱" + d.Amount.ToString("N2"))</td>
+                <td class="action-links">
+                    <form asp-action="Delete" asp-route-id="@d.DeductionId" method="post" style="display:inline;"
+                          onsubmit="return confirm('Delete this deduction type?');">
+                        <button type="submit" class="btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,94 @@
+@model PayrollSummaryReport
+@{
+    ViewData["Title"] = "Payroll Summary Report";
+    string? currentStatus = ViewBag.Status;
+}
+
+<div class="search-bar no-print" style="flex-wrap:wrap; align-items:flex-end;">
+    <form method="get" asp-action="PayrollSummary" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+        <div>
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="" selected="@(string.IsNullOrEmpty(currentStatus))">All</option>
+                <option value="Pending" selected="@(currentStatus == "Pending")">Pending</option>
+                <option value="Approved" selected="@(currentStatus == "Approved")">Approved</option>
+                <option value="Rejected" selected="@(currentStatus == "Rejected")">Rejected</option>
+            </select>
+        </div>
+        <div>
+            <label for="periodFrom">Period from</label>
+            <input type="date" name="periodFrom" id="periodFrom" value="@ViewBag.From" />
+        </div>
+        <div>
+            <label for="periodTo">Period to</label>
+            <input type="date" name="periodTo" id="periodTo" value="@ViewBag.To" />
+        </div>
+        <button type="submit">Generate</button>
+        <a class="btn btn-secondary" asp-action="PayrollSummary">Clear</a>
+    </form>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+</div>
+
+<h2>Payroll Summary Report</h2>
+<p>Period: @ViewBag.PeriodText &middot; Status: @(string.IsNullOrEmpty(currentStatus) ? "All" : currentStatus)</p>
+
+<div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Payroll Records</div><div class="kpi-value">@Model.TotalPayrolls</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total Gross Pay</div><div class="kpi-value">@Model.TotalGross.ToString("N2")</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total Deductions</div><div class="kpi-value">@Model.TotalDeductions.ToString("N2")</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total Net Pay</div><div class="kpi-value">@Model.TotalNet.ToString("N2")</div></div>
+</div>
+
+@if (Model.TotalPayrolls == 0)
+{
+    <p>No payroll records found for these filters.</p>
+}
+else
+{
+    <h3>By Status</h3>
+    <table>
+        <thead>
+            <tr><th>Status</th><th>Records</th><th>Gross Pay</th><th>Deductions</th><th>Net Pay</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.ByStatus)
+            {
+                <tr>
+                    <td>@r.Status</td>
+                    <td>@r.Count</td>
+                    <td>@r.GrossPay.ToString("N2")</td>
+                    <td>@r.TotalDeductions.ToString("N2")</td>
+                    <td>@r.NetPay.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h3>By Employee</h3>
+    <table>
+        <thead>
+            <tr><th>Employee</th><th>Records</th><th>Gross Pay</th><th>Deductions</th><th>Net Pay</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.ByEmployee)
+            {
+                <tr>
+                    <td>@r.EmployeeName</td>
+                    <td>@r.Count</td>
+                    <td>@r.GrossPay.ToString("N2")</td>
+                    <td>@r.TotalDeductions.ToString("N2")</td>
+                    <td>@r.NetPay.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>Total</th>
+                <th>@Model.TotalPayrolls</th>
+                <th>@Model.TotalGross.ToString("N2")</th>
+                <th>@Model.TotalDeductions.ToString("N2")</th>
+                <th>@Model.TotalNet.ToString("N2")</th>
+            </tr>
+        </tfoot>
+    </table>
+}

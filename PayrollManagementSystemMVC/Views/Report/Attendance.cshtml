@@ -1,0 +1,84 @@
+@model List<AttendanceReportRow>
+@{
+    ViewData["Title"] = "Attendance Report";
+    var employees = (List<Employee>)ViewBag.Employees;
+    int? selectedId = ViewBag.EmployeeId;
+}
+
+<div class="search-bar no-print" style="flex-wrap:wrap; align-items:flex-end;">
+    <form method="get" asp-action="Attendance" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+        <div>
+            <label for="employeeId">Employee</label>
+            <select name="employeeId" id="employeeId">
+                <option value="">All employees</option>
+                @foreach (var e in employees)
+                {
+                    <option value="@e.EmployeeId" selected="@(selectedId == e.EmployeeId)">@e.EmployeeNumber - @e.FirstName @e.LastName</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="periodFrom">From</label>
+            <input type="date" name="periodFrom" id="periodFrom" value="@ViewBag.From" />
+        </div>
+        <div>
+            <label for="periodTo">To</label>
+            <input type="date" name="periodTo" id="periodTo" value="@ViewBag.To" />
+        </div>
+        <button type="submit">Generate</button>
+        <a class="btn btn-secondary" asp-action="Attendance">Clear</a>
+    </form>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+</div>
+
+<h2>Attendance Report</h2>
+<p>Period: @ViewBag.PeriodText</p>
+
+@if (Model.Count == 0)
+{
+    <p>No attendance records found for these filters.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Days Present</th>
+                <th>Absences</th>
+                <th>Late Days</th>
+                <th>Late Hours</th>
+                <th>Undertime Hours</th>
+                <th>Overtime Hours</th>
+                <th>Total Hours Worked</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.EmployeeName</td>
+                    <td>@r.DaysPresent</td>
+                    <td>@r.Absences</td>
+                    <td>@r.LateDays</td>
+                    <td>@r.LateHours.ToString("N2")</td>
+                    <td>@r.UndertimeHours.ToString("N2")</td>
+                    <td>@r.OvertimeHours.ToString("N2")</td>
+                    <td>@r.TotalHoursWorked.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>Total</th>
+                <th>@Model.Sum(r => r.DaysPresent)</th>
+                <th>@Model.Sum(r => r.Absences)</th>
+                <th>@Model.Sum(r => r.LateDays)</th>
+                <th>@Model.Sum(r => r.LateHours).ToString("N2")</th>
+                <th>@Model.Sum(r => r.UndertimeHours).ToString("N2")</th>
+                <th>@Model.Sum(r => r.OvertimeHours).ToString("N2")</th>
+                <th>@Model.Sum(r => r.TotalHoursWorked).ToString("N2")</th>
+            </tr>
+        </tfoot>
+    </table>
+}

@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Add User";
+    string? role = ViewBag.Role;
+}
+
+<h2>Add User</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="error-banner">@ViewBag.Error</div>
+}
+
+<form method="post" asp-action="Create">
+    <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" value="@ViewBag.Username" />
+    </div>
+    <div class="form-group">
+        <label for="fullName">Full name</label>
+        <input type="text" id="fullName" name="fullName" value="@ViewBag.FullName" />
+    </div>
+    <div class="form-group">
+        <label for="role">Role</label>
+        <select id="role" name="role">
+            <option value="Staff" selected="@(role != "Admin")">Staff (no payroll approval, no user management)</option>
+            <option value="Admin" selected="@(role == "Admin")">Admin (full access)</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" />
+        <small>At least 8 characters, with a letter and a number.</small>
+    </div>
+    <button type="submit">Create User</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>

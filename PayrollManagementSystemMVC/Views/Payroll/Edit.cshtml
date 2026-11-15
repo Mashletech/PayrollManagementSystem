@@ -1,0 +1,31 @@
+@model Payroll
+@{
+    ViewData["Title"] = "Edit Payroll";
+}
+
+<h2>Edit Payroll</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="error-banner">@ViewBag.Error</div>
+}
+
+<p>
+    <strong>@Model.EmployeeName</strong><br />
+    Pay period: @Model.PayPeriodStart.ToString("MMM d, yyyy") - @Model.PayPeriodEnd.ToString("MMM d, yyyy")
+</p>
+<p>You can adjust the amounts while the payroll is still Pending. Net pay is recalculated automatically (gross pay minus deductions).</p>
+
+<form asp-action="Edit" asp-route-id="@Model.PayrollId" method="post">
+    <div class="form-group">
+        <label for="grossPay">Gross Pay (₱)</label>
+        <input type="number" step="0.01" min="0" name="grossPay" id="grossPay" value="@Model.GrossPay.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+    </div>
+    <div class="form-group">
+        <label for="totalDeductions">Total Deductions (₱)</label>
+        <input type="number" step="0.01" min="0" name="totalDeductions" id="totalDeductions" value="@Model.TotalDeductions.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+    </div>
+
+    <button type="submit">Save Changes</button>
+    <a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.PayrollId">Cancel</a>
+</form>

@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="dashboard-panels">
+    <div class="panel">
+        <h3>Employee Payroll Report</h3>
+        <p>All payroll records of one employee, with totals.</p>
+        <a class="btn" asp-action="EmployeePayroll">Open</a>
+    </div>
+    <div class="panel">
+        <h3>Payroll Summary Report</h3>
+        <p>Total gross pay, deductions and net pay, by status and by employee.</p>
+        <a class="btn" asp-action="PayrollSummary">Open</a>
+    </div>
+    <div class="panel">
+        <h3>Attendance Report</h3>
+        <p>Days present, absences, late, undertime and overtime hours per employee.</p>
+        <a class="btn" asp-action="Attendance">Open</a>
+    </div>
+    <div class="panel">
+        <h3>Deduction Report</h3>
+        <p>Active deductions per employee and totals per deduction type.</p>
+        <a class="btn" asp-action="Deductions">Open</a>
+    </div>
+</div>

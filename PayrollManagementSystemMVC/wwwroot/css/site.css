@@ -485,3 +485,31 @@ input[type="time"], input[type="number"], select, textarea {
 }
 
 small { color: #666; }
+
+/* ---------- Demo login note ---------- */
+.login-wrap {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.demo-note {
+    width: 100%;
+    max-width: 300px;
+    background: #fff8db;
+    border: 1px solid #f0d36b;
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+
+.demo-note h3 { margin: 0 0 6px 0; color: #7a5b00; }
+.demo-note p { margin: 0 0 12px 0; font-size: 0.9rem; color: #5c4a00; }
+.demo-row { display: flex; flex-direction: column; margin-bottom: 10px; }
+.demo-row span { font-size: 0.75rem; text-transform: uppercase; color: #7a5b00; }
+.demo-row strong { font-family: Consolas, monospace; font-size: 1.05rem; user-select: all; }

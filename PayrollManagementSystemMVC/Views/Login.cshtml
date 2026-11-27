@@ -1,0 +1,48 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Payroll Management System</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="login-body">
+    <div class="login-wrap">
+    <div class="login-card">
+        <div class="login-brand">💼 Payroll System</div>
+        <h2>Sign in</h2>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="error-banner">@ViewBag.Error</div>
+        }
+
+        <form method="post" asp-action="Login">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="@ViewBag.Username" autocomplete="username" autofocus />
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" />
+            </div>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.DemoUser as string))
+    {
+        <div class="demo-note">
+            <h3>Demo Login</h3>
+            <p>Use these credentials to try the system:</p>
+            <div class="demo-row"><span>Username</span><strong>@ViewBag.DemoUser</strong></div>
+            <div class="demo-row"><span>Password</span><strong>@ViewBag.DemoPassword</strong></div>
+        </div>
+    }
+    </div>
+</body>
+</html>

@@ -11,11 +11,24 @@ namespace PayrollManagementSystemMVC.Controllers
     {
         private readonly UserService _userService = new UserService();
 
+        // Optional "demo login" note on the login page. It only appears when the
+        // SHOW_DEMO_LOGIN environment variable is "true", and the text comes from
+        // environment variables, so no password is stored in the code or on GitHub.
+        private void SetDemoNote()
+        {
+            if (Environment.GetEnvironmentVariable("SHOW_DEMO_LOGIN") == "true")
+            {
+                ViewBag.DemoUser = Environment.GetEnvironmentVariable("DEMO_LOGIN_USER");
+                ViewBag.DemoPassword = Environment.GetEnvironmentVariable("DEMO_LOGIN_PASSWORD");
+            }
+        }
+
         [AllowAnonymous]
         public IActionResult Login(string? returnUrl)
         {
             if (User.Identity?.IsAuthenticated == true) return RedirectToAction("Index", "Home");
             ViewBag.ReturnUrl = returnUrl;
+            SetDemoNote();
             return View();
         }
 
@@ -25,6 +38,7 @@ namespace PayrollManagementSystemMVC.Controllers
         {
             ViewBag.ReturnUrl = returnUrl;
             ViewBag.Username = username;
+            SetDemoNote();
 
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
             {
